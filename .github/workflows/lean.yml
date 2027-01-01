@@ -1,4 +1,4 @@
-name: Lean G2 reproduction
+name: Lean G2 and strict-intersection reproduction
 on:
   workflow_dispatch:
 permissions:
@@ -15,12 +15,12 @@ jobs:
           curl -fsS https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build original source closure and audit
+      - name: Build complete G2 and strict-intersection closure and audit
         shell: bash
         run: |
           set -euo pipefail
           lean --version
           lake exe cache get
           lake build G2Project
-          lake env lean Audit.lean 2>&1 | tee audit.log
+          lake env lean -DwarningAsError=true Audit.lean 2>&1 | tee audit.log
           python3 scripts/check_audit.py audit.log
