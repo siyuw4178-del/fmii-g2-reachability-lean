@@ -1,0 +1,8 @@
+# Build status — candidate snapshot
+
+- Source closure: **183 project modules** (153 newly independently verified G2 source modules, 19 historical verified G2 modules, and 11 necessary shared modules). Exactly 513 new explicit declaration audits are recorded in the new-module source ledger, and the combined Audit contains 595 unique declarations.
+- Source SHA-256 verification: all copied source bytes and the dependency inventory match.
+- Local toolchain: Lean 4.19.0, commit 6caaee842e94. `lakefile.lean` elaborated locally without an error.
+- Local combined artifact check (not a fresh build): G2.lean and Audit.lean were compiled together against the independently verified local project objects and the external mathlib cache. Both exited 0; the audit checker confirmed **595/595** expected reports and only the three standard Lean axioms. Audit output SHA-256: `3ef9499d63341f331deb283c733b966dbf7f6bc7937bbe02ead03105c3c5395f`. Raw local-machine logs and caches are not shipped.
+- Separate source-only local project build: a new project artifact directory with **no cached G2 or ILR objects** and the existing external Mathlib cache is being used; **100 source modules have newly rebuilt and passed** at the snapshot. The full rebuild is still in progress and is not reported as passed. The two final shared-predicate bridge modules are included in the source closure and have separate independent verification receipts.
+- A fresh GitHub Actions run with publicly fetched locked external dependencies has not yet been executed for this candidate. Dispatch the included workflow to reproduce the full project source build and audit.

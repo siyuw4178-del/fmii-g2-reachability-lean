@@ -1,0 +1,42 @@
+# G2 theorem-to-declaration correspondence
+
+This table documents principal verified results, not the complete list of declarations. A single module may audit several declarations; module and audit counts are not counts of independent mathematical discoveries. All graph results are in the original `ILR.Graph n` and `ILR.Inputs n m` support semantics unless the row explicitly says otherwise.
+
+## Uniform finite model and small packing
+
+| Paper statement / model | Lean declarations | Scope |
+|---|---|---|
+| $n\ge1$; any original graph and input system with cycle packing at most one: every locally reachable state has an isolated witness of length at most $n$. | `ILR.G2Jan01.packing_one_same_channel_n`, `packing_one_locally_reachable_n`, `one_feedback_locally_reachable_n` | End-to-end same input channel, target and dimension; no Class A assumption. |
+| Sharp lower example for $k=0,1$. | `ILR.G2Jan01.red_chain_reachable_iff`, `red_chain_packing` | Actual $n$-vertex pure-red chain, exact threshold; paper's extremal-function notation is not the theorem name. |
+| $\nu\le2$ or $\mathrm{fvs}\le2$, arbitrary original graph: the local reachability index is at most $200n^3$. | `ILR.G2Jan01.cubic_packing_two_trace`, `packing_two_same_channel_cubic`, `packing_two_locally_reachable_cubic`, `fvs_two_same_channel_cubic`, `fvs_two_locally_reachable_cubic`, `deleted_acyclic_two_locally_reachable_cubic` | End-to-end: no Class A, SCC order, rank-two assumption, single-clock assumption, or restriction on the opponent paths. |
+| W1 directional budget, $2k-1\le 2n/e$. | `ILR.G2Jan01.W1.canonical_direction_uniform` | On a primitive actual direction with eligible zero component and original packing bound, $\ell(u)T(u)\le (2n/(2k-1))^{2k-1}$. |
+| W1 fixed-height support stability. | `ILR.G2Jan01.W1.actual_route_input_band_stable` | Real fixed route; both face signs; preserved input colour and two original coordinates, equal height and residues; explicit additive threshold $n(M+n+2n^2+1)+4n^2+1$. |
+| W1 finite Class A upper bound, for $k\ge1$, $2k-1\le2n/e$, $n>0$. | `ILR.G2Jan01.W1.classA_support_upper`, `classA_locally_reachable_upper`, `classA_fvs_locally_reachable_upper`, `classA_deleted_acyclic_upper` | End-to-end uniform original full-support compression. Both coordinates do not increase and all input-column supports are preserved; bound $\lceil18n^5+2(2n/(2k-1))^{2k-1}\rceil$, using actual ClassA and packing/feedback definitions. These are finite theorems, not the paper's real asymptotic limit. |
+
+Class A in the formal model is defined by `ILR.G2Jan01.W1.ClassA`: on an actual trace between distinct SCCs which are not rank two, when internal SCCs are acyclic, the simple-cycle vectors of the endpoint SCCs are parallel. The input graph does not treat the virtual input origin as a physical state or count virtual input edges as state cycles.
+
+## Long-clock lower construction
+
+`ILR.G2Jan01.LongClock.odd_prime_long_clock_same_n` in `G2Jan01LongClockSameN.lean` is a finite exact lower construction with:
+- $m$ pairwise distinct odd prime moduli $p$; $d=2^e\ge2$, $D=d+1$; explicit historical bouquet `Shape` and `ClockBudget` constraints and $T<d$.
+- Original graph, original inputs, and exact state budget $2d+1+2D+2+A+\sum(a+b+r)\le n$, with isolated one-step padding to **exactly n states**.
+- For every natural horizon $N$, `IsReachableIn` if and only if $2(D+d\prod p)\le N$. True $\nu=\mathrm{fvs}=m+1$ and at most one cyclic rank-at-most-one SCC in the closed-walk formulation `RankOneScc`. In addition, `ILR.G2Jan01.W1.odd_prime_long_clock_shared_classA` in `G2Jan01W1LongClockClassA.lean` proves the same lower construction in the *identical* W1.ClassA predicate used by the finite upper theorem. `rankOne_closed_walk` and `same_rank_one_implies_classA` bridge the two definitions using actual closed walks and simple-cycle vectors.
+
+The final shared-parameter theorem `ILR.G2Jan01.W1.odd_prime_long_clock_shared_parameters` (in `G2Jan01W1SharedParameters.lean`) retains the exact first-index equivalence and uses the very same `ClassA`, `PackingBound`, and `FeedbackBound` predicates as the upper bound, including minimal packing and feedback thresholds exactly $m+1$. The finite upper and lower theorems now use the same graph class and parameter definitions.
+
+The theorem uses actual red/blue vertices, edges, inputs, masks and petal deletion. Selecting parameters from prime windows for all sufficiently large $n$, turning the finite construction into the lower extremal estimate, and the asymptotic comparison of the upper and lower bounds are paper arguments not claimed as complete Lean terminals.
+
+## Strict pinned entry and sparse graph construction
+
+| Paper line | Lean declarations | Scope |
+|---|---|---|
+| Exact strict single-red-entry construction $B_1=e_1$, $B_2=0$, real nonnegative matrices. | `ILR.G2Pinned.Design.Routing.matrixSystem_B1`, `matrixSystem_B2`, `matrixSystem_graph`, `matrixSystem_inputs`, `matrixSystem_cone_threshold`, `matrixSystem_lri`; `finite_prime_same_n` | Finite parameters and routing/safe private coverage; exact threshold $6+2P(\lfloor T/P\rfloor+1)$, actual one input and exact dimension after padding. |
+| Deterministic offset choice and full physical graph after dropping unsuitable moduli. | `ILR.G2Pinned.Offsets.weighted_selection`; declarations in `G2Jan01PinnedChooseGraph`, `G2Jan01PinnedPrunedRouting`, `G2Jan01PinnedGraphClass`, `G2Jan01PinnedLogRetention` | Finite weighted loss bound, graph restriction without reindexing absolute spine depths, and genuine one-entry construction. |
+| Simultaneous weak connectivity, state total degree at most three, and colour-determinism; width at most two. | `ILR.G2Jan01.Sparse.connected_same_n_width_two` in `G2Jan01SparseTopologyFinal` | Explicit finite graph of exactly $n$ states with `Restrained`, `WeaklyConnected`, `WidthTwoCertified` and genuine `IsReachableIn` upper/lower horizons. A tree of explicit bags of size at most three is certified, along with theta/fan edge-order certificates. Not a claim of arbitrary-input augmented graph treewidth two. |
+
+The separate sparse and strict-pinned constructions do not imply their simultaneous intersection. The sparse paper's physical outerplanarity uses the explicit order/edge/bag certificates together with a paper topological gluing argument. Augmented input-source planarity is distinguished from physical state-graph outerplanarity. The formal sparse same-size theorem itself is not a theorem of an external topological embedding library.
+
+## Asymptotic and publication boundary
+
+The paper statements of sharpness for fixed (k\ge2), the growing subcritical (k) regime, and the W2 phase transition and sharp logarithmic constants depend on finite graph theorems plus prime supply, prime-window selection, asymptotic estimates, and optimization. The ordinary PNT/Abel steps, full real logarithmic extremal statements, and all simultaneous topology/input variants are not represented as completed end-to-end Lean declarations merely because the finite code builds. The project should be cited by a fixed commit once independently rebuilt; it is not a substitute for peer review.
+

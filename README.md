@@ -1,15 +1,40 @@
-# G2: structural local reachability bounds for positive 2D FM-II systems
+# Local reachability of restricted positive 2-D systems (G2)
 
-Private working repository for Siyu Wang's second paper. This repository is separate from the [first-paper artifact](https://github.com/siyuw4178-del/fmii-reachability-lean).
+Lean 4 companion source for the second FM-II manuscript. The G2 line concerns packing-constrained graphs, the rank-one SCC antichain condition (Class A), strict one-entry input constructions, and sparse topology constructions. This repository is a proof-artifact snapshot, not a claim of journal acceptance or that every paper argument has a machine-checked counterpart.
 
-## Scope
+## Build and independently check
 
-- Cycle-packing and feedback-vertex-set restrictions, including the cubic bound for packing or feedback vertex set at most two, without a rank-one antichain assumption.
-- The restricted class A: sharp growth and the small-parameter and critical packing regimes.
-- Separate sharp lower-bound constructions for strict single-red input and sparse physical state graphs. No assertion about their intersection is made.
+Requirements: Git, a network connection for the pinned public Lean/mathlib dependencies, Python 3, and elan (the Lean toolchain manager). The `lean-toolchain` is Lean **4.19.0** (commit `6caaee842e94`); the dependency manifest pins mathlib at `c44e0c8ee63ca166450922a373c7409c5d26b00b` and its transitive package revisions.
 
-## Reproducibility status (2027-01-01)
+From the root of a fresh checkout:
 
-Local Lean 4.19.0 verification has passed the finite global cubic upper bound (200 n³, n > 0), the general class-A finite upper bound, and finite construction interfaces. Independent red-team checks of the general-k paper proof and a standalone dependency closure are in progress. The analytic asymptotics (including prime selection and prime number theorem estimates) and the geometric outerplanarity argument are paper proofs, not claims of end-to-end Lean formalization. The augmented input graph must not be conflated with the physical state graph.
+```sh
+python3 scripts/verify_source.py
+lake exe cache get
+lake build G2Project
+lake env lean Audit.lean > audit.log 2>&1
+python3 scripts/check_audit.py audit.log
+```
 
-The verified source closure, version-pinned build configuration, and declaration/axiom audit will be committed after dependency and scope checks. No clean build of this newly created repository has been asserted yet. This is an unpublished working artifact, not a public release.
+On Windows PowerShell, `python` may be the Python 3 command. Capture the audit output with `lake env lean Audit.lean 2>&1 | Tee-Object audit.log`, then run `python scripts/check_audit.py audit.log`. The checker accepts UTF-8 and UTF-16 PowerShell output. A successful build is not sufficient by itself: the final audit must report every declaration in `checks/audited-declarations.txt`, with no axioms beyond the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`. `sorryAx` and unlisted axioms are rejected.
+
+The included GitHub Actions workflow checks the same entry point on a clean Linux runner when dispatched. External mathlib caches may be fetched; **this project's source modules** are still built locally. No project `.olean` files, compiler cache, or private local-machine logs are tracked in this source closure.
+
+## Layout and scope
+
+- `G2.lean`: aggregate of verified G2 modules, with transitive local dependencies.
+- `Audit.lean`: explicit `#print axioms` statements for the audited declarations in the closure.
+- `G2Jan01*.lean`: new G2 finite, original-graph results; exact source bytes from the independent local verification archive.
+- `G2W2*.lean`, `G2Gate.lean`: necessary historical verified G2 source results.
+- `ILR/`, `ILRMathlib/`, and a few shared auxiliary graph modules: direct source dependency closure only.
+- `checks/source-closure.csv`: module names, relative paths, source SHA-256, role, local imports, and the independently recorded receipt digest for each new module. Raw receipts are deliberately excluded because they contain absolute workstation paths.
+- `checks/external-imports.txt`: the directly imported external Lean and mathlib module names; their repositories and revisions are defined by the toolchain and lockfile.
+- [THEOREMS.md](THEOREMS.md): exact model assumptions and principal declaration names, together with the boundary between machine-checked finite statements and paper-only asymptotic steps.
+- `SHA256SUMS`: source and documentation integrity manifest, checked by the script.
+
+The original semantics are nonnegative 2-D FM-II support graphs: input edges count as one step, red/blue inputs at the same channel and coordinate are combined, and a target is reachable in isolation only if it is the entire support of that actual input column. `ILRMathlib.RealMatrixBridge` connects the support criterion to the literal nonnegative matrix model. The theorem table distinguishes direct original-graph results from the finite construction, real-matrix bridge, integer-to-real asymptotic, and topological claims.
+
+## Verification status
+
+This repository preserves the source-byte and proof-receipt provenance of previously verified Lean modules. The local aggregate check has passed with all 595 expected declarations using verified project objects; a separate source-only project check with the external mathlib cache is still in progress on Windows. A clean **GitHub Actions** run from this candidate is not yet claimed. See `checks/BUILD_STATUS.md` for the exact local verification stage. Ordinary PNT, prime-window existence and optimization, and the full asymptotic sharp-constant statements are not asserted solely on the basis of passing the finite Lean build.
+

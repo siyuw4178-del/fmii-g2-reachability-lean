@@ -1,0 +1,26 @@
+name: Lean G2 reproduction
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source closure
+        run: python3 scripts/verify_source.py
+      - name: Install pinned Lean via elan
+        run: |
+          curl -fsS https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build original source closure and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake exe cache get
+          lake build G2Project
+          lake env lean Audit.lean 2>&1 | tee audit.log
+          python3 scripts/check_audit.py audit.log
