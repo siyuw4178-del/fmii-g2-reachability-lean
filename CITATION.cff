@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this proof artifact, please cite the verified source snapshot and the relevant paper when available."
+title: "Local reachability of restricted positive two-dimensional systems (G2): Lean 4 proof artifact"
+authors:
+  - family-names: "Wang"
+    given-names: "Siyu"
+type: software
+version: "2027-01-01"
+date-released: "2027-01-01"
+commit: "ac309dd61fb323c8053064c9ecdb4ae09379ce0d"
+repository-code: "https://github.com/siyuw4178-del/fmii-g2-reachability-lean"
+url: "https://github.com/siyuw4178-del/fmii-g2-reachability-lean/tree/ac309dd61fb323c8053064c9ecdb4ae09379ce0d"

@@ -1,41 +1,60 @@
 # Local reachability of restricted positive 2-D systems (G2)
 
-Lean 4 companion source for the second FM-II manuscript. The G2 line concerns packing-constrained graphs, the rank-one SCC antichain condition (Class A), strict one-entry input constructions, sparse topology constructions, and their strict intersection. This repository is a proof-artifact snapshot, not a claim of journal acceptance or that every paper argument has a machine-checked counterpart.
+**Author:** Siyu Wang (王思宇) · Lean 4 companion source for the G2 research manuscript.
 
-## Build and independently check
+**Verified proof snapshot:** [ac309dd](https://github.com/siyuw4178-del/fmii-g2-reachability-lean/commit/ac309dd61fb323c8053064c9ecdb4ae09379ce0d) · **[GitHub Actions: PASS](https://github.com/siyuw4178-del/fmii-g2-reachability-lean/actions/runs/53117172589)** (Linux, 1 January 2027, 15 min 29 s).
 
-Requirements: Git, a network connection for the pinned public Lean/mathlib dependencies, Python 3, and elan (the Lean toolchain manager). The `lean-toolchain` is Lean **4.19.0** (commit `6caaee842e94`); the dependency manifest pins mathlib at `c44e0c8ee63ca166450922a373c7409c5d26b00b` and its transitive package revisions.
+## Start here
 
-From the root of a fresh checkout:
+| Your goal | Where to start |
+|---|---|
+| Understand the mathematical claims and their assumptions | [Theorem map](THEOREMS.md) |
+| Independently reproduce the formal checks | [Reproduction guide](REPRODUCE.md) |
+| Inspect the exact audited declarations | [Audit.lean](Audit.lean) and [declaration list](checks/audited-declarations.txt) |
+| Cite the checked source snapshot | [CITATION.cff](CITATION.cff) |
+| Check provenance and integrity | [Source closure](checks/source-closure.csv), [SHA-256 manifest](SHA256SUMS), [build status](checks/BUILD_STATUS.md) |
+
+## Mathematical setting and principal results
+
+We study the local reachability index of nonnegative two-dimensional Fornasini–Marchesini II systems, with a zero initial separation line and triangular horizon i+j ≤ N. State graph edges have two colors. Input edges count as one step, and all same-channel, same-coordinate contributions must be combined. An isolated state is the entire support of an actual input response column. The dimension n counts physical states, not a virtual input origin.
+
+Let ν be the maximum number of vertex-disjoint directed simple cycles and fvs the minimum size of a directed feedback vertex set. Class A imposes a directional antichain condition on rank-one strongly connected components; rank here is the rank of the cycle-count lattice. The strict class B is Class A with a literal single red input, weak connectivity, maximum total directed degree three, incoming and outgoing determinism in each color, outerplanarity of the physical state graph, and treewidth at most two **on the same graph**.
+
+| Result | Evidence |
+|---|---|
+| Packing or feedback budget ≤ 1: index ≤ n; a red chain realizes n. | Finite original-graph Lean theorem. |
+| Packing or feedback budget ≤ 2: index ≤ 200 n³, without Class A. | Finite original-graph Lean theorem. |
+| Class A fixed-height support compression with an explicit parameter-dependent bound. | Finite original-graph Lean theorem under stated hypotheses. |
+| Long-clock and strict pinned/sparse constructions, including a same-budget strict real-matrix product lower bound. | Finite Lean theorems; strict global assembly has explicit hypotheses. |
+| Class A and strict B: log F(n) = (2^(-2/3) + o(1)) (n log n)^(2/3); fixed and growing parameter windows. | Paper-level asymptotic conclusions, supported by finite Lean results and separate mathematical proofs. **Not end-to-end kernel-checked.** |
+
+See [THEOREMS.md](THEOREMS.md) for exact declaration names, file links, hypotheses, and the boundary of verified claims. The repository is an artifact for independent verification, not a claim of journal acceptance, and does not contain a final numbered journal manuscript.
+
+## Quick reproducibility check
+
+Requirements: Git, Python 3, elan, network access for the pinned public Lean/mathlib dependencies. Lean **4.19.0**, mathlib commit **c44e0c8ee63ca166450922a373c7409c5d26b00b**.
 
 ```sh
+git clone https://github.com/siyuw4178-del/fmii-g2-reachability-lean.git
+cd fmii-g2-reachability-lean
+git checkout ac309dd61fb323c8053064c9ecdb4ae09379ce0d
 python3 scripts/verify_source.py
 lake exe cache get
 lake build G2Project
-lake env lean Audit.lean > audit.log 2>&1
+lake env lean -DwarningAsError=true Audit.lean > audit.log 2>&1
 python3 scripts/check_audit.py audit.log
 ```
 
-On Windows PowerShell, `python` may be the Python 3 command. Capture the audit output with `lake env lean Audit.lean 2>&1 | Tee-Object audit.log`, then run `python scripts/check_audit.py audit.log`. The checker accepts UTF-8 and UTF-16 PowerShell output. A successful build is not sufficient by itself: the final audit must report every declaration in `checks/audited-declarations.txt`, with no axioms beyond the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`. `sorryAx` and unlisted axioms are rejected.
+Expected verified-snapshot output:
 
-The included GitHub Actions workflow checks the same entry point on a clean Linux runner when dispatched. External mathlib caches may be fetched; **this project's source modules** are still built locally. No project `.olean` files, compiler cache, or private local-machine logs are tracked in this source closure.
+```text
+PASS: 247 files; 232 local source modules with matching hashes
+Build completed successfully.
+PASS: 791 expected declarations; standard axioms only
+```
 
-## Layout and scope
+234 project modules (232 proof sources plus G2 and Audit) were built from source. External Mathlib cache objects may be retrieved; no prebuilt project object files are tracked. The audit permits only propext, Classical.choice, Quot.sound, or no axioms. It rejects sorryAx and unlisted axioms. The documentation-only follow-up retains every proof source, configuration, and audit entry unchanged; its own manifest includes the added documentation files.
 
-- `G2.lean`: aggregate of verified G2 modules, with transitive local dependencies.
-- `Audit.lean`: explicit `#print axioms` statements for the audited declarations in the closure.
-- `G2Jan01*.lean`: new G2 finite, original-graph results; exact source bytes from the independent local verification archive.
-- `G2W2*.lean`, `G2Gate.lean`: necessary historical verified G2 source results.
-- `ILR/`, `ILRMathlib/`, and a few shared auxiliary graph modules: direct source dependency closure only.
-- `checks/source-closure.csv`: module names, relative paths, source SHA-256, role, local imports, and the independently recorded receipt digest for each new module. Raw receipts are deliberately excluded because they contain absolute workstation paths.
-- `checks/external-imports.txt`: the directly imported external Lean and mathlib module names; their repositories and revisions are defined by the toolchain and lockfile.
-- [THEOREMS.md](THEOREMS.md): exact model assumptions and principal declaration names, together with the boundary between machine-checked finite statements and paper-only asymptotic steps.
-- `SHA256SUMS`: source and documentation integrity manifest, checked by the script.
+The mathematical scope is separate from CI status: the successful build verifies the actual finite declarations and their dependencies. It does not establish statements omitted from Lean, such as the prime-window asymptotics, all-group strict schedule, or unconditionally assembled sharp-limit theorem.
 
-The original semantics are nonnegative 2-D FM-II support graphs: input edges count as one step, red/blue inputs at the same channel and coordinate are combined, and a target is reachable in isolation only if it is the entire support of that actual input column. `ILRMathlib.RealMatrixBridge` connects the support criterion to the literal nonnegative matrix model. The theorem table distinguishes direct original-graph results from the finite construction, real-matrix bridge, integer-to-real asymptotic, and topological claims.
-
-## Verification status
-
-This expanded snapshot contains 232 dependency-closed proof source modules, plus the G2 aggregate and Audit (234 Lean modules in all). The previous 183 proof modules retain their exact source bytes. The 49 strict-intersection additions correspond to genuine local exit-zero receipts and 196 direct declaration audits; Audit now covers 791 distinct declarations. The expanded snapshot passed a fresh local source-only reproduction: **234/234** Lean invocations and **791/791** independent Audit declaration checks, reusing only external Mathlib/dependency objects. No previously compiled project object was reused. The fresh Audit log SHA-256 is a2a9b3564d7ac9ce98c74a9cecb9a42b4b92b1fe35c63f74dd40688f69427d58. No new GitHub Actions outcome is asserted until the hosted run is checked. See checks/BUILD_STATUS.md.
-
-The strict-intersection additions certify actual local graph components, separate noncrossing convex-order and explicit width-two certificates, and conditional exact-n finite product lower bounds for the original real matrix model. The full numerical sharp constant, global shared selector schedule and unconditional all-state isolation are still paper-level steps; the finite Lean build must not be represented as an end-to-end mechanization of that asymptotic statement.
+For exact commands on Linux and Windows and the checked run details, see [REPRODUCE.md](REPRODUCE.md).

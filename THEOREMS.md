@@ -2,6 +2,25 @@
 
 This table documents principal verified results, not the complete list of declarations. A single module may audit several declarations; module and audit counts are not counts of independent mathematical discoveries. All graph results are in the original `ILR.Graph n` and `ILR.Inputs n m` support semantics unless the row explicitly says otherwise.
 
+## Reviewer index (stable artifact labels, not manuscript theorem numbers)
+
+The final manuscript has not yet been numbered. The labels below are stable reviewer navigation identifiers, not invented paper numbering. Use the exact Lean declaration types for verification; the longer tables below give the hypotheses and boundary.
+
+| Artifact label | Claim or subproblem | Lean entry / file | Status |
+|---|---|---|---|
+| G2-R1 | Packing ≤1, same-channel witness ≤n | [PackingOne.lean](G2Jan01PackingOne.lean), `ILR.G2Jan01.packing_one_same_channel_n` | Verified finite universal bound |
+| G2-R2 | Explicit sharp red-chain example | [PackingOneSharp.lean](G2Jan01PackingOneSharp.lean), `ILR.G2Jan01.red_chain_reachable_iff` | Verified finite example |
+| G2-R3 | Arbitrary packing ≤2 cubic upper | [K2FinalGlobal.lean](G2Jan01K2FinalGlobal.lean), `ILR.G2Jan01.packing_two_locally_reachable_cubic` | Verified finite universal bound |
+| G2-R4 | Arbitrary feedback ≤2 cubic upper | [K2FinalFVS.lean](G2Jan01K2FinalFVS.lean), `ILR.G2Jan01.fvs_two_locally_reachable_cubic` | Verified finite universal bound |
+| G2-R5 | Class A uniform full-support upper | [W1FinalModel.lean](G2Jan01W1FinalModel.lean), `ILR.G2Jan01.W1.classA_locally_reachable_upper` | Verified finite bound, stated parameter conditions |
+| G2-R6 | Long-clock same graph class and fixed budget | [W1SharedParameters.lean](G2Jan01W1SharedParameters.lean), `ILR.G2Jan01.W1.odd_prime_long_clock_shared_parameters` | Verified finite lower construction |
+| G2-R7 | Strict single-red input and finite real matrix | [PinnedRealMatrix.lean](G2Jan01PinnedRealMatrix.lean), `ILR.G2Pinned.Design.Routing.matrixSystem_lri` | Verified finite construction |
+| G2-R8 | Sparse physical graph, width-two certificate | [SparseTopologyFinal.lean](G2Jan01SparseTopologyFinal.lean), `ILR.G2Jan01.Sparse.connected_same_n_width_two` | Verified finite graph construction; topological paper gluing distinguished |
+| G2-R9 | Strict joint restrictions, exact-n finite product lower | [StrictLongCentralPadMatrix.lean](G2Jan01StrictLongCentralPadMatrix.lean), `ILR.G2Jan01.Strict.LongCentral.exact_n_finite_product_lower` | Verified finite **conditional** assembly |
+| G2-P1 | Sharp logarithmic constant and complete parameter-window conclusions | Finite results above plus prime selection, global schedule, and separate asymptotic paper proofs | Paper-level, not end-to-end formalized |
+
+[Exact verified reference commit](https://github.com/siyuw4178-del/fmii-g2-reachability-lean/commit/ac309dd61fb323c8053064c9ecdb4ae09379ce0d) · [CI run](https://github.com/siyuw4178-del/fmii-g2-reachability-lean/actions/runs/53117172589) · [Reproduction commands](REPRODUCE.md).
+
 ## Uniform finite model and small packing
 
 | Paper statement / model | Lean declarations | Scope |
@@ -38,7 +57,7 @@ The separate sparse and strict-pinned constructions do not imply their simultane
 
 ## Asymptotic and publication boundary
 
-The paper statements of sharpness for fixed (k\ge2), the growing subcritical (k) regime, and the W2 phase transition and sharp logarithmic constants depend on finite graph theorems plus prime supply, prime-window selection, asymptotic estimates, and optimization. The ordinary PNT/Abel steps, full real logarithmic extremal statements, and all simultaneous topology/input variants are not represented as completed end-to-end Lean declarations merely because the finite code builds. The project should be cited by a fixed commit once independently rebuilt; it is not a substitute for peer review.
+The paper statements of sharpness for fixed (k\ge2), the growing subcritical (k) regime, and the W2 phase transition and sharp logarithmic constants depend on finite graph theorems plus prime supply, prime-window selection, asymptotic estimates, and optimization. The ordinary PNT/Abel steps, full real logarithmic extremal statements, and all simultaneous topology/input variants are not represented as completed end-to-end Lean declarations merely because the finite code builds. The independently rebuilt reference is commit ac309dd61fb323c8053064c9ecdb4ae09379ce0d (see REPRODUCE.md); it is not a substitute for peer review.
  
 ## Strict intersection (2027-01-01 additions)
 
